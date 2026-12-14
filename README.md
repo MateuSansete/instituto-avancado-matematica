@@ -149,7 +149,7 @@ Requer GNU Make, Python 3.12, Node.js 20+, npm e Docker para executar o PostgreS
 make backend
 ```
 
-`make backend` cria `backend/.env` e `backend/.venv` apenas se necessário, inicia o PostgreSQL, instala as dependências, aplica migrations, executa o seed e inicia a API com reload.
+`make backend` cria `backend/.env` e `backend/.venv` apenas se necessário, inicia o PostgreSQL, instala as dependências, aplica migrations, executa o seed e inicia a API com reload. Para não conflitar com serviços locais, o desenvolvimento usa PostgreSQL `5433`, API `8002` e Vite `5175`; personalize com `make backend POSTGRES_PORT=... DEV_API_PORT=...` e `make frontend DEV_API_PORT=... DEV_WEB_PORT=...` se necessário.
 
 Em outro terminal:
 
@@ -157,9 +157,9 @@ Em outro terminal:
 make frontend
 ```
 
-`make frontend` instala as dependências npm e inicia o Vite. O Vite pode selecionar a porta `5174` se `5173` já estiver ocupada; ambas estão liberadas no CORS de desenvolvimento.
+`make frontend` instala as dependências npm, aponta o site para a API local e inicia o Vite.
 
-O arquivo `backend/.env` usa por padrão `localhost:5432`. Se alterar a porta publicada do PostgreSQL, atualize também `DATABASE_URL` e `TEST_DATABASE_URL`.
+O `make test` usa o banco de testes em `localhost:5433`; ajuste `POSTGRES_PORT` ao usar outra porta.
 
 ## Testes e build
 
