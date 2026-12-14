@@ -12,7 +12,7 @@ Aplicação full-stack demonstrativa para o Instituto Avançado de Matemática: 
 - **Conversão de pré-matrículas:** cria os registros acadêmicos relacionados em transação atômica.
 - **Entrega:** Docker Compose orquestra PostgreSQL, API e frontend servido pelo Nginx. Na inicialização, a API aplica as migrations e executa o seed idempotente.
 
-## Modelo de dados
+## Modelagem de dados
 
 ```mermaid
 erDiagram
