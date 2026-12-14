@@ -125,13 +125,15 @@ Todas as rotas abaixo, exceto `/health`, usam o prefixo `/api/v1`.
 
 ## Executar com Docker Compose
 
-Requer Docker Engine e Docker Compose. Copie `.env.example` para `.env` se quiser personalizar portas e configurações; os valores padrão são adequados para desenvolvimento local.
+Requer Docker Engine e Docker Compose; GNU Make é opcional. Na raiz do projeto:
 
 ```sh
-docker compose up --build
+make up
 ```
 
-O comando inicia PostgreSQL, aplica as migrations, popula dados demonstrativos e serve o frontend. Acesse:
+O alvo `make up` constrói as imagens e inicia a aplicação em segundo plano; migrations e seed são executados na inicialização da API. Para quem não tem `make`, use diretamente `docker compose up --build`. `make down` encerra os serviços e `make logs` acompanha os logs.
+
+Copie `.env.example` para `.env` se quiser personalizar portas e configurações. Acesse:
 
 - Site: <http://localhost:8080>
 - Login administrativo: <http://localhost:8080/admin/login>
@@ -141,40 +143,31 @@ Portas padrão: web `8080`, API `8000` e PostgreSQL `5432`. Se alguma estiver oc
 
 ## Desenvolvimento local
 
-Requer Python 3.12, Node.js 20+ e Docker para executar o PostgreSQL.
+Requer GNU Make, Python 3.12, Node.js 20+, npm e Docker para executar o PostgreSQL. Na raiz, use terminais separados:
 
-1. Prepare o ambiente do backend e inicie somente o banco:
+```sh
+make backend
+```
 
-   ```sh
-   cd backend
-   cp .env.example .env
-   docker compose up -d db
-   python -m venv .venv
-   source .venv/bin/activate
-   pip install -e '.[dev]'
-   alembic upgrade head
-   python -m scripts.seed
-   uvicorn app.main:app --reload
-   ```
+`make backend` cria `backend/.env` e `backend/.venv` apenas se necessário, inicia o PostgreSQL, instala as dependências, aplica migrations, executa o seed e inicia a API com reload.
 
-   O arquivo `backend/.env` configura a conexão local padrão em `localhost:5432`. Se alterar a porta publicada do PostgreSQL, atualize também `DATABASE_URL` e `TEST_DATABASE_URL`.
+Em outro terminal:
 
-2. Em outro terminal, inicie o frontend:
+```sh
+make frontend
+```
 
-   ```sh
-   cd frontend
-   npm ci
-   VITE_API_BASE_URL=http://localhost:8000/api/v1 npm run dev -- --host 0.0.0.0
-   ```
+`make frontend` instala as dependências npm e inicia o Vite. O Vite pode selecionar a porta `5174` se `5173` já estiver ocupada; ambas estão liberadas no CORS de desenvolvimento.
 
-   O Vite pode selecionar a porta `5174` se `5173` já estiver ocupada; ambas estão liberadas no CORS de desenvolvimento.
+O arquivo `backend/.env` usa por padrão `localhost:5432`. Se alterar a porta publicada do PostgreSQL, atualize também `DATABASE_URL` e `TEST_DATABASE_URL`.
 
 ## Testes e build
 
 ```sh
-cd backend
-pytest
+make test
 ```
+
+`make test` executa `pytest -q` usando `backend/.venv`; rode `make backend` ao menos uma vez para preparar esse ambiente. Para o frontend, use:
 
 ```sh
 cd frontend
