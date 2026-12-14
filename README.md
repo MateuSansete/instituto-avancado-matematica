@@ -183,6 +183,38 @@ docker compose config -q
 docker compose build
 ```
 
+## Deploy de demonstração (Vercel + Render + Neon)
+
+Esta configuração publica o frontend na Vercel, a API no Render e usa PostgreSQL hospedado no Neon. Os comandos abaixo são para uma implantação demonstrativa; não use dados reais de alunos, responsáveis ou pagamentos.
+
+### 1. Banco de dados no Neon
+
+Crie um projeto PostgreSQL e copie a connection string. No Render, configure `DATABASE_URL` com a URL do Neon usando o driver psycopg: troque o prefixo `postgresql://` por `postgresql+psycopg://` e mantenha os parâmetros SSL fornecidos pelo Neon, como `sslmode=require`.
+
+### 2. API no Render
+
+Crie um **Web Service** conectado ao repositório, com **Root Directory** `backend` e runtime Python 3.12. Configure:
+
+- **Build Command:** `pip install .`
+- **Start Command:** `alembic upgrade head && python -m scripts.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Environment Variables:** `DATABASE_URL` com a URL do Neon; `SECRET_KEY` com um segredo aleatório forte; `CORS_ORIGINS` com uma lista JSON contendo a origem pública da Vercel, por exemplo `["https://seu-projeto.vercel.app"]`.
+
+Use a URL exata de produção da Vercel em `CORS_ORIGINS`; não deixe `["*"]` em produção, pois a API permite credenciais. O seed cria os usuários de demonstração listados abaixo com senhas conhecidas: mantenha apenas dados fictícios e não use essas contas em um ambiente com dados reais.
+
+### 3. Frontend na Vercel
+
+Importe o mesmo repositório e defina **Root Directory** como `frontend`. Configure a variável de ambiente de build:
+
+```text
+VITE_API_BASE_URL=https://sua-api.onrender.com/api/v1
+```
+
+Substitua pelo domínio efetivo do Web Service no Render e publique. O arquivo `frontend/vercel.json` encaminha as rotas do React Router para `index.html`. Se configurar um domínio próprio ou mudar o domínio Vercel, atualize também `CORS_ORIGINS` no Render e faça novo deploy da API.
+
+### 4. Inicialização em plano gratuito
+
+Os serviços gratuitos podem suspender ou hibernar quando ociosos; a primeira requisição depois disso pode demorar. Opcionalmente, configure um monitor HTTP no UptimeRobot para consultar `https://sua-api.onrender.com/health` a cada 10 minutos. Isso pode reduzir a espera, mas não garante disponibilidade nem elimina as limitações do plano.
+
 ## Credenciais demonstrativas
 
 | Papel | E-mail | Senha |
