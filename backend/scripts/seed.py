@@ -29,66 +29,120 @@ SEED_USERS = (
     },
 )
 
+LEGACY_COURSE_NAMES = {
+    "matematica-basica": "Matemática básica",
+    "enem-e-vestibulares": "ENEM e vestibulares",
+    "calculo": "Cálculo",
+}
+
 SEED_COURSES = (
     {
-        "name": "Matemática básica",
+        "name": "Matemática — Ensino Fundamental I e II",
         "slug": "matematica-basica",
         "description": (
-            "Retome os fundamentos da aritmética e da álgebra para resolver "
-            "problemas com mais autonomia."
+            "Reforço escolar para o Fundamental I e II, com construção de uma base "
+            "sólida, raciocínio lógico e acompanhamento de tarefas e provas."
         ),
         "level": "FUNDAMENTAL",
-        "modality": "ONLINE",
+        "modality": "HIBRIDO",
         "syllabus": [
             "Operações, frações e números decimais",
             "Razão, proporção e porcentagem",
-            "Expressões algébricas e equações",
-            "Geometria plana e situações-problema",
+            "Raciocínio lógico e resolução de problemas",
+            "Acompanhamento de tarefas e preparação para provas",
         ],
         "default_monthly_fee": 180,
         "duration_months": 6,
         "classes": (
-            ("Turma da manhã", 1, time(9), time(10, 30)),
-            ("Turma da noite", 2, time(19), time(21)),
+            (
+                "Presencial · R. das Paineiras",
+                "Turma da manhã",
+                1,
+                time(9),
+                time(10, 30),
+                "R. das Paineiras",
+            ),
+            (
+                "Online ao vivo",
+                "Turma da noite",
+                2,
+                time(19),
+                time(21),
+                "Online ao vivo",
+            ),
         ),
     },
     {
-        "name": "ENEM e vestibulares",
+        "name": "Preparatório PAS, ENEM e Vestibulares",
         "slug": "enem-e-vestibulares",
         "description": (
-            "Pratique a interpretação de enunciados e a resolução de questões "
-            "de matemática em provas de ingresso."
+            "Preparação estratégica com resolução comentada de provas, revisão "
+            "intensiva e estratégias para PAS, ENEM e vestibulares."
         ),
         "level": "MEDIO",
-        "modality": "ONLINE",
+        "modality": "HIBRIDO",
         "syllabus": [
-            "Leitura de gráficos e tabelas",
-            "Funções e progressões",
-            "Geometria e medidas",
-            "Probabilidade, estatística e questões de prova",
+            "Resolução comentada de questões do PAS e ENEM",
+            "Revisão intensiva dos principais conteúdos",
+            "Estratégias de interpretação e resolução",
+            "Simulados e análise de erros recorrentes",
         ],
         "default_monthly_fee": 220,
         "duration_months": 8,
-        "classes": (("Turma da tarde", 5, time(14), time(16)),),
+        "classes": (
+            (
+                "Presencial · R. das Paineiras",
+                "Turma da tarde",
+                5,
+                time(14),
+                time(16),
+                "R. das Paineiras",
+            ),
+            (
+                "Online ao vivo",
+                None,
+                1,
+                time(19),
+                time(21),
+                "Online ao vivo",
+            ),
+        ),
     },
     {
-        "name": "Cálculo",
+        "name": "Matemática — Ensino Médio",
         "slug": "calculo",
         "description": (
-            "Explore limites, derivadas e integrais a partir de suas "
-            "interpretações gráficas e aplicações."
+            "Aprofundamento curricular em funções, geometria e trigonometria para "
+            "fortalecer a compreensão e o desempenho nas provas escolares."
         ),
-        "level": "SUPERIOR",
-        "modality": "ONLINE",
+        "level": "MEDIO",
+        "modality": "HIBRIDO",
         "syllabus": [
-            "Funções e continuidade",
-            "Limites e comportamento local",
-            "Derivadas e taxas de variação",
-            "Integrais e cálculo de áreas",
+            "Funções e interpretação de gráficos",
+            "Geometria plana e espacial",
+            "Trigonometria e aplicações",
+            "Resolução de problemas e revisão para provas",
         ],
         "default_monthly_fee": 260,
         "duration_months": 10,
-        "classes": (("Turma da noite", 0, time(19), time(20, 30)),),
+        "classes": (
+            (
+                "Online ao vivo",
+                "Turma da noite",
+                0,
+                time(19),
+                time(20, 30),
+                "Online ao vivo",
+            ),
+            (
+                "Presencial · R. das Paineiras",
+                None,
+                3,
+                time(16),
+                time(17, 30),
+                "R. das Paineiras",
+            ),
+        ),
     },
 )
 
@@ -120,11 +174,24 @@ def seed_users() -> None:
                 course = Course(**values)
                 db.add(course)
                 db.flush()
-            for class_name, weekday, start_time, end_time in class_specs:
+            elif course.name == LEGACY_COURSE_NAMES[values["slug"]]:
+                for key, value in values.items():
+                    setattr(course, key, value)
+            for (
+                class_name,
+                legacy_name,
+                weekday,
+                start_time,
+                end_time,
+                room,
+            ) in class_specs:
+                class_names = [class_name]
+                if legacy_name:
+                    class_names.append(legacy_name)
                 class_ = db.scalar(
                     select(Class).where(
                         Class.course_id == course.id,
-                        Class.name == class_name,
+                        Class.name.in_(class_names),
                         Class.academic_term == str(today.year),
                     )
                 )
@@ -141,23 +208,27 @@ def seed_users() -> None:
                     )
                     db.add(class_)
                     db.flush()
-                schedule_exists = db.scalar(
-                    select(ClassSchedule.id).where(
+                elif class_.name != class_name:
+                    class_.name = class_name
+                schedule = db.scalar(
+                    select(ClassSchedule).where(
                         ClassSchedule.class_id == class_.id,
                         ClassSchedule.day_of_week == weekday,
                         ClassSchedule.start_time == start_time,
                     )
                 )
-                if schedule_exists is None:
+                if schedule is None:
                     db.add(
                         ClassSchedule(
                             class_id=class_.id,
                             day_of_week=weekday,
                             start_time=start_time,
                             end_time=end_time,
-                            room="Online",
+                            room=room,
                         )
                     )
+                elif schedule.room in (None, "Online"):
+                    schedule.room = room
         db.flush()
         _seed_demo_finance_and_attendance(db, today)
 
@@ -167,7 +238,7 @@ def _seed_demo_finance_and_attendance(db, today: date) -> None:
     class_ = db.scalar(
         select(Class).where(
             Class.course_id == course.id,
-            Class.name == "Turma da manhã",
+            Class.name == "Presencial · R. das Paineiras",
             Class.academic_term == str(today.year),
         )
     )

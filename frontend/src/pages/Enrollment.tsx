@@ -1,8 +1,9 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { CircleCheck, LoaderCircle } from 'lucide-react'
+import { CircleCheck, LoaderCircle, MessageCircle } from 'lucide-react'
 import { education, usePublicCourses, type Enrollment } from '../services/education'
 import { PageFrame } from '../components/PageFrame'
+import { contactConfig, whatsappHref } from '../data/config'
 
 export default function EnrollmentPage() {
   const [params] = useSearchParams()
@@ -40,7 +41,7 @@ export default function EnrollmentPage() {
     event.preventDefault()
     if (busy || saved) return
     const next: typeof errors = {}
-    if (data.fullName.trim().split(/\s+/).length < 2) next.fullName = 'Informe nome e sobrenome fictícios.'
+    if (data.fullName.trim().split(/\s+/).length < 2) next.fullName = 'Informe nome e sobrenome.'
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) next.email = 'Informe um e-mail válido.'
     if (!/^[+\d ()-]+$/.test(data.phone) || !/^\d{10,15}$/.test(data.phone.replace(/\D/g, ''))) next.phone = 'Informe um telefone com DDD, de 10 a 15 dígitos.'
     if (!course) next.courseId = 'Selecione um curso.'
@@ -72,14 +73,21 @@ export default function EnrollmentPage() {
   })
   const error = (key: keyof typeof errors) => errors[key] && <small id={key + '-erro'} className="field-error">{errors[key]}</small>
 
-  return <PageFrame title="Pré-matrícula" parent={{to: '/turmas', label: 'Turmas'}} description="Envie seus dados para solicitar informações sobre uma turma.">
+  return <PageFrame title="Pré-matrícula" parent={{to: '/turmas', label: 'Turmas'}} description="Pais, mães e estudantes: agende sua avaliação ou garanta sua vaga em uma de nossas turmas presenciais ou online.">
     {loading && <p role="status">Carregando cursos e turmas…</p>}
     {coursesError && <p role="alert" className="field-error">{coursesError}</p>}
+    <section className="panel enrollment-welcome">
+      <div><h2>Vamos entender o que o estudante precisa?</h2>
+        <p>Conte seu objetivo e nossa equipe poderá orientar sobre reforço escolar, preparação para provas e formatos de atendimento.</p></div>
+      <div className="actions"><a className="btn primary" href="#formulario">Agendar avaliação</a>
+        <a className="btn secondary" target="_blank" rel="noreferrer" href={whatsappHref()}><MessageCircle size={18}/>Falar no WhatsApp · {contactConfig.phone}</a></div>
+    </section>
     {saved ? <div className="panel success" role="status"><CircleCheck size={36}/><h2>Pré-matrícula enviada com sucesso</h2>
       <p>{course?.name}{data.groupId ? ' · ' + course?.groups.find(g => g.id === data.groupId)?.name : ' · Turma a combinar'}</p>
+      <p>Recebemos sua solicitação. A equipe do Instituto entrará em contato para conversar sobre os próximos passos.</p>
       {preEnrollmentId !== null && <p>Número da solicitação: {preEnrollmentId}</p>}
       <Link className="btn primary" to="/turmas">Voltar às turmas</Link></div> :
-    <form className="panel enrollment" noValidate onSubmit={submit} aria-busy={busy}>
+    <form id="formulario" className="panel enrollment" noValidate onSubmit={submit} aria-busy={busy}>
       <div className="form-grid">
         <label className="full">Nome completo<input required maxLength={150} autoComplete="name" {...inputProps('fullName')}/>{error('fullName')}</label>
         <label>E-mail<input type="email" required maxLength={150} autoComplete="email" {...inputProps('email')}/>{error('email')}</label>
@@ -91,7 +99,7 @@ export default function EnrollmentPage() {
       </div>
       <label className="check"><input required id="confirmation" type="checkbox" checked={confirmed} aria-invalid={!!errors.confirmation} aria-describedby={errors.confirmation ? 'confirmation-erro' : undefined} onChange={e => {setConfirmed(e.target.checked); setErrors(prev => ({...prev, confirmation: undefined}))}}/>Confirmo que os dados informados estão corretos.</label>{error('confirmation')}
       {failure && <p role="alert" className="field-error">{failure}</p>}
-      <button className="btn primary" disabled={busy || loading || !!coursesError}>{busy && <LoaderCircle className="animate-spin" size={18}/>} {busy ? 'Enviando…' : 'Enviar pré-matrícula'}</button>
+      <button className="btn primary" disabled={busy || loading || !!coursesError}>{busy && <LoaderCircle className="animate-spin" size={18}/>} {busy ? 'Enviando…' : 'Enviar solicitação'}</button>
     </form>}
   </PageFrame>
 }

@@ -20,9 +20,9 @@ LEVEL_LABELS = {
     "SUPERIOR": "Ensino superior",
 }
 COURSE_GOALS = {
-    "matematica-basica": "Reforçar a base matemática",
-    "enem-e-vestibulares": "Preparar para ENEM e vestibulares",
-    "calculo": "Estudar cálculo na graduação",
+    "matematica-basica": "Reforçar a matemática no Fundamental I e II",
+    "enem-e-vestibulares": "Preparar para PAS, ENEM e vestibulares",
+    "calculo": "Fortalecer a matemática no Ensino Médio",
 }
 MODALITY_LABELS = {
     "PRESENCIAL": "Presencial",
@@ -30,9 +30,9 @@ MODALITY_LABELS = {
     "HIBRIDO": "Híbrido",
 }
 COURSE_IMAGE_ALTS = {
-    "matematica-basica": "Triângulo e teorema de Pitágoras desenhados em um caderno",
-    "enem-e-vestibulares": "Resolução de uma equação do segundo grau em um quadro verde",
-    "calculo": "Anotações de integrais e derivadas ao lado de uma caneta",
+    "matematica-basica": "Caderno com um triângulo e o teorema de Pitágoras",
+    "enem-e-vestibulares": "Equação do segundo grau resolvida em um quadro verde",
+    "calculo": "Anotações de integrais e derivadas em um caderno de matemática",
 }
 WEEKDAYS = ("Segundas", "Terças", "Quartas", "Quintas", "Sextas", "Sábados", "Domingos")
 

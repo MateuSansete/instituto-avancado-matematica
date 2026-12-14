@@ -1,35 +1,28 @@
-import { useRef, useState } from 'react'
-import { Clock3, Copy, Mail, MapPin, MessageCircle } from 'lucide-react'
-import { contactConfig as config } from '../data/config'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { MapPin, MessageCircle, Monitor, Phone } from 'lucide-react'
+import { contactConfig as config, whatsappHref } from '../data/config'
 
 export function Contact() {
-  const [message, setMessage] = useState('Olá! Gostaria de saber mais sobre os cursos do Instituto Avançado de Matemática.')
-  const [status, setStatus] = useState('')
-  const field = useRef<HTMLTextAreaElement>(null)
-  async function copyMessage() {
-    try {
-      await navigator.clipboard.writeText(message.trim())
-      setStatus('Mensagem copiada.')
-    } catch {
-      field.current?.focus()
-      field.current?.select()
-      setStatus('Selecione a opção Copiar do seu dispositivo para copiar a mensagem.')
-    }
-  }
+  const [message, setMessage] = useState(config.whatsappMessage)
   return <section id="contato" tabIndex={-1} className="contact-section">
     <div className="container-shell info-grid">
-      <div><h2>Contato</h2><dl className="contact-list">
-        <div><Mail/><dt>E-mail</dt><dd>{config.email ? <a href={'mailto:' + config.email}>{config.email}</a> : 'A informar'}</dd></div>
-        <div><Clock3/><dt>Horário de atendimento</dt><dd>{config.hours || 'A informar'}</dd></div>
-        <div><MapPin/><dt>Localização</dt><dd>{config.location || 'A informar'}</dd></div>
+      <div><span className="category">{config.classification}</span><h2>Vamos conversar sobre o próximo passo</h2>
+        <p className="lead">Pais, mães e responsáveis podem contar o que o estudante precisa e conhecer as opções de acompanhamento.</p>
+        <dl className="contact-list">
+        <div><MapPin/><dt>Endereço</dt><dd>{config.location}</dd></div>
+        <div><Phone/><dt>Telefone / WhatsApp</dt><dd><a href={'tel:' + config.phoneLink}>{config.phone}</a></dd></div>
+        <div><Monitor/><dt>Formatos de atendimento</dt><dd>{config.attendanceFormats.join(', ')}</dd></div>
       </dl></div>
       <div className="panel message-panel"><h3><MessageCircle/> WhatsApp</h3>
-        <p>{config.whatsapp ? 'Prepare sua mensagem para conversar com a secretaria.' : 'O número institucional ainda não foi informado. Você pode preparar e copiar sua mensagem.'}</p>
-        <label htmlFor="mensagem">Sua mensagem</label>
-        <textarea id="mensagem" ref={field} rows={3} maxLength={2000} value={message} onChange={e => {setMessage(e.target.value); setStatus('')}}/>
-        {config.whatsapp && message.trim() ? <a className="btn primary" target="_blank" rel="noreferrer" href={'https://wa.me/' + config.whatsapp + '?text=' + encodeURIComponent(message.trim())}>Abrir WhatsApp</a> :
-          <button className="btn primary" disabled={!message.trim()} onClick={copyMessage}><Copy size={17}/>Copiar mensagem</button>}
-        <span className="feedback" role="status">{status}</span>
+        <p>Personalize a mensagem e fale diretamente com o Instituto pelo WhatsApp.</p>
+        <label htmlFor="mensagem">Mensagem para a equipe</label>
+        <textarea id="mensagem" rows={4} maxLength={2000} value={message} onChange={e => setMessage(e.target.value)}/>
+        <div className="contact-actions">
+          <Link className="btn primary" to="/pre-matricula">Agendar atendimento</Link>
+          <a className="btn secondary" target="_blank" rel="noreferrer" href={whatsappHref(message)}>Falar no WhatsApp</a>
+        </div>
+        <span className="contact-phone">{config.phone}</span>
       </div>
     </div>
   </section>

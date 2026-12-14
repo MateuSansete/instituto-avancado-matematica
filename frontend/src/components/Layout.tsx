@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import { education, usePublicCourses } from '../services/education'
+import { contactConfig, whatsappHref } from '../data/config'
 
 const navigation = [
   { to: '/', label: 'Início' }, { to: '/#instituto', label: 'O Instituto' },
@@ -11,7 +12,8 @@ const navigation = [
 function Brand() {
   return <Link className="brand" to="/" aria-label="Instituto Avançado de Matemática — início">
     <img src="/imagens/simbolo.png" width="64" height="64" alt=""/>
-    <span>Instituto Avançado<br/>de Matemática</span>
+    <span className="brand-copy"><span>Instituto Avançado<br/>de Matemática</span>
+      <small>{contactConfig.classification} · {contactConfig.location}</small></span>
   </Link>
 }
 
@@ -42,7 +44,7 @@ export function Layout() {
     previous.current = key
     const title = pathname === '/cursos' ? 'Cursos' : pathname === '/turmas' ? 'Turmas' :
       pathname === '/pre-matricula' ? 'Pré-matrícula' : education.findCourse(pathname.split('/')[2], courses)?.name
-    document.title = (title ? title + ' | ' : '') + 'Instituto Avançado de Matemática'
+    document.title = (title ? title + ' | ' : '') + contactConfig.institution
   }, [key, hash, pathname, courses])
   return <>
     <a href="#principal" className="skip">Pular para o conteúdo</a>
@@ -56,7 +58,8 @@ export function Layout() {
             const active = to === pathname + hash || (to === '/cursos' && pathname.startsWith('/cursos/'))
             return <Link key={to} to={to} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined} onClick={() => setOpen(false)}>{label}</Link>
           })}
-          <Link className="btn primary" to="/turmas">Ver turmas</Link>
+          <a href={whatsappHref()} target="_blank" rel="noreferrer">Falar no WhatsApp</a>
+          <Link className="btn primary" to="/pre-matricula">Agende já</Link>
         </nav>
       </div>
     </header>
@@ -64,7 +67,11 @@ export function Layout() {
     <footer><div className="container-shell footer-grid"><Brand/>
       <div><h2>Navegação</h2>{navigation.map(item => <Link key={item.to} to={item.to}>{item.label}</Link>)}</div>
       <div><h2>Cursos</h2>{courses.map(course => <Link key={course.id} to={'/cursos/' + course.id}>{course.name}</Link>)}</div>
-      <div><h2>Secretaria</h2><Link to="/turmas">Consultar turmas</Link><Link to="/admin/login">Acesso administrativo</Link><AdminNote/></div>
-    </div><div className="container-shell footer-note">Instituto Avançado de Matemática · Projeto demonstrativo de portfólio</div></footer>
+      <div><h2>Atendimento</h2><p>{contactConfig.classification}</p>
+        <p>{contactConfig.attendanceFormats.join(' · ')}</p>
+        <a href={'tel:' + contactConfig.phoneLink}>{contactConfig.phone}</a>
+        <a href={whatsappHref()} target="_blank" rel="noreferrer">Falar no WhatsApp</a>
+        <Link to="/turmas">Consultar turmas</Link><Link to="/admin/login">Acesso administrativo</Link><AdminNote/></div>
+    </div><div className="container-shell footer-note">{contactConfig.institution} · {contactConfig.location}</div></footer>
   </>
 }

@@ -43,6 +43,19 @@ export function AdminLogin() {
         {error && <p className="admin-form-error" role="alert">{error}</p>}
         <button className="admin-button primary full-width" type="submit" disabled={busy}>{busy ? 'Validando…' : 'Entrar'}</button>
       </form>
+      <div className="admin-demo-access">
+        <h2>Acesso de demonstração (Portfólio)</h2>
+        <div className="admin-demo-actions">
+          <button className="admin-button secondary" type="button" onClick={() => {
+            setEmail('admin@iam.edu.br')
+            setPassword('admin123')
+          }}>Preencher Administrador</button>
+          <button className="admin-button secondary" type="button" onClick={() => {
+            setEmail('victor@iam.edu.br')
+            setPassword('professor123')
+          }}>Preencher Professor</button>
+        </div>
+      </div>
     </section>
   </main>
 }
