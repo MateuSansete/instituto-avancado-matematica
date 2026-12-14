@@ -1,0 +1,6 @@
+export { AcademicPage } from './AcademicPage'
+export { AttendancePage } from './AttendancePage'
+export { DashboardPage } from './DashboardPage'
+export { FinancePage } from './FinancePage'
+export { PreEnrollmentsPage } from './PreEnrollmentsPage'
+export { StudentsPage } from './StudentsPage'
